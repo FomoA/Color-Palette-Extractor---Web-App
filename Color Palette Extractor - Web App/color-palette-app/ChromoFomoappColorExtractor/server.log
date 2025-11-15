@@ -1,0 +1,64 @@
+nohup: input ignorato
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 145-755-232
+127.0.0.1 - - [27/Oct/2025 17:15:08] "[32mPOST /register HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:15:08] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:15:08] "[32mPOST /login HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:15:08] "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:15:08] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:15:08] "[32mGET /logout HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:15:08] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:15:08] "[32mGET /dashboard HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:15:08] "GET /login?next=/dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:15:46] "[32mPOST /login HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:15:46] "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:15:46] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:15:46] "[32mGET /logout HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:15:46] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:15:46] "[32mGET /dashboard HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:15:46] "GET /login?next=/dashboard HTTP/1.1" 200 -
+ * Detected change in '/home/isd/Achille_Fomo/Color Palette Extractor - Web App/color-palette-app/app/routes.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 145-755-232
+127.0.0.1 - - [27/Oct/2025 17:22:32] "[32mPOST /register HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:22:32] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:22:32] "[32mPOST /login HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:22:32] "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:22:32] "[32mGET /logout HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:22:33] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:22:33] "[32mPOST /login HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:22:33] "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:22:33] "[32mGET /logout HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:22:33] "GET / HTTP/1.1" 200 -
+ * Detected change in '/home/isd/Achille_Fomo/Color Palette Extractor - Web App/color-palette-app/app/routes.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 145-755-232
+127.0.0.1 - - [27/Oct/2025 17:30:38] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:30:38] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [27/Oct/2025 17:30:42] "GET /register HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:30:42] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [27/Oct/2025 17:30:48] "[32mPOST /register HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:30:48] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:30:48] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [27/Oct/2025 17:30:50] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:30:50] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [27/Oct/2025 17:30:54] "[32mPOST /login HTTP/1.1[0m" 302 -
+127.0.0.1 - - [27/Oct/2025 17:30:54] "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:30:54] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [27/Oct/2025 17:30:56] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:30:56] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [27/Oct/2025 17:31:13] "POST /upload HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:31:13] "GET /uploads/1073295.jpeg HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:31:32] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:31:32] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [27/Oct/2025 17:31:36] "GET /profile HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2025 17:31:36] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [27/Oct/2025 17:31:36] "[33mGET /static/uploads/1073295.jpeg HTTP/1.1[0m" 404 -

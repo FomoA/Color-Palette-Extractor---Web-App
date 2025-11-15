@@ -1,0 +1,630 @@
+{% extends "base.html" %}
+
+{% block title %}Estrattore - ChromoFOMO{% endblock %}
+
+{% block content %}
+<div class="extractor-container">
+    <div class="extractor-title">
+        <h1><i class="fas fa-palette"></i> Estrattore Palette</h1>
+        <p>Carica un'immagine e scopri la sua essenza cromatica</p>
+    </div>
+
+    <div class="upload-zone" id="drop-zone">
+        <h2><i class="fas fa-cloud-upload-alt"></i> Carica la Tua Immagine</h2>
+        <form id="upload-form">
+            <div class="file-input-wrapper">
+                <label for="image-upload" class="btn-upload">
+                    <i class="fas fa-image"></i>
+                    Scegli Immagine
+                </label>
+                <input type="file" name="image" id="image-upload" class="file-input" accept="image/*" required>
+            </div>
+            <span id="file-name" class="file-name">Nessun file selezionato</span>
+            
+            <div>
+                <input type="text" name="description" id="description" class="description-input" placeholder="Aggiungi una descrizione (opzionale)">
+            </div>
+            
+            <button type="submit" class="btn-extract">
+                <i class="fas fa-magic"></i>
+                Estrai Palette
+            </button>
+        </form>
+    </div>
+
+    <div id="loading-spinner" class="loading-spinner hidden">
+        <div class="spinner"></div>
+        <p>Analizzando i colori...</p>
+    </div>
+
+    <div id="result-section" class="result-section hidden">
+        <!-- Image Preview -->
+        <div class="image-preview-container full-width">
+            <div class="card-header">
+                <h3><i class="fas fa-image"></i> La Tua Immagine</h3>
+                <div id="color-picker-info" class="color-picker-info hidden">
+                    <div id="picked-color-preview" class="picked-color-preview"></div>
+                    <span id="picked-color-value"></span>
+                </div>
+            </div>
+            <div class="image-canvas-wrapper">
+                <img id="image-preview" class="image-preview" src="" alt="Preview" crossorigin="anonymous">
+                <canvas id="color-picker-canvas" class="color-picker-canvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="view-mode-toggle full-width">
+            <button class="mode-btn active" data-mode="pro">
+                <i class="fas fa-film"></i>
+                <span>Hollywood Filmmaker</span>
+                <small>Analisi Cinematografica Avanzata</small>
+            </button>
+            <button class="mode-btn" data-mode="beginner">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Color Grading Base</span>
+                <small>Vista Semplificata per Principianti</small>
+            </button>
+        </div>
+
+        <!-- PRO VIEW: Hollywood Filmmaker -->
+        <div id="pro-view" class="palette-view active">
+            <div class="palette-container pro-palette">
+                <div class="card-header">
+                    <h3><i class="fas fa-trophy"></i> Analisi Cinematografica</h3>
+                    <span class="pro-badge">PRO</span>
+                </div>
+                
+                <div class="cinematic-analysis">
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <div class="analysis-icon">🎬</div>
+                            <h4>Color Harmony</h4>
+                            <p id="harmony-type">Calculating...</p>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="analysis-icon">🌡️</div>
+                            <h4>Temperature</h4>
+                            <p id="temperature-analysis">Analyzing...</p>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="analysis-icon">⚡</div>
+                            <h4>Contrast Ratio</h4>
+                            <p id="contrast-ratio">Computing...</p>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="analysis-icon">🎨</div>
+                            <h4>Mood Profile</h4>
+                            <p id="mood-profile">Detecting...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pro-palette-display" id="pro-palette-display"></div>
+                
+                <div class="cinematic-tools">
+                    <h4><i class="fas fa-magic"></i> Cinematic Tools</h4>
+                    <div class="tool-grid">
+                        <div class="tool-card">
+                            <strong>LUT Simulation</strong>
+                            <div class="lut-preview" id="lut-preview"></div>
+                        </div>
+                        <div class="tool-card">
+                            <strong>Complementary Palette</strong>
+                            <div class="complement-preview" id="complement-preview"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="download-pro">
+                        <i class="fas fa-download"></i> Export Cinematic
+                    </button>
+                    <button class="btn btn-secondary" id="copy-pro">
+                        <i class="fas fa-copy"></i> Copy Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BEGINNER VIEW: Simple Color Grading -->
+        <div id="beginner-view" class="palette-view">
+            <div class="palette-container beginner-palette">
+                <div class="card-header">
+                    <h3><i class="fas fa-lightbulb"></i> Color Grading per Principianti</h3>
+                    <span class="beginner-badge">LEARN</span>
+                </div>
+
+                <div class="beginner-explanation">
+                    <p><strong>💡 Cosa sono questi colori?</strong></p>
+                    <p>Questi sono i colori dominanti nella tua immagine. Nel color grading, questi colori definiscono l'atmosfera e l'emozione della scena.</p>
+                </div>
+
+                <div class="simple-palette-display" id="simple-palette-display"></div>
+
+                <div class="learning-tips">
+                    <h4><i class="fas fa-book"></i> Tips per Principianti</h4>
+                    <div class="tips-list" id="tips-list">
+                        <div class="tip-card">
+                            <span class="tip-icon">🔵</span>
+                            <div>
+                                <strong>Colori Freddi (Blu/Verde)</strong>
+                                <p>Trasmettono calma, tristezza, professionalità. Usati in scene notturne o drammatiche.</p>
+                            </div>
+                        </div>
+                        <div class="tip-card">
+                            <span class="tip-icon">🔴</span>
+                            <div>
+                                <strong>Colori Caldi (Rosso/Arancione)</strong>
+                                <p>Trasmettono energia, passione, calore. Perfetti per scene romantiche o d'azione.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="download-simple">
+                        <i class="fas fa-download"></i> Scarica Palette
+                    </button>
+                    <button class="btn btn-secondary" id="copy-simple">
+                        <i class="fas fa-copy"></i> Copia Colori
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('upload-form');
+    const imageInput = document.getElementById('image-upload');
+    const fileNameSpan = document.getElementById('file-name');
+    const resultSection = document.getElementById('result-section');
+    const imagePreview = document.getElementById('image-preview');
+    const loadingSpinner = document.getElementById('loading-spinner');
+    const dropZone = document.getElementById('drop-zone');
+    
+    let currentColors = [];
+    
+    // Initialize drag and drop using shared function
+    initializeDragAndDrop(dropZone, imageInput, updateFileName);
+    
+    // File name update
+    imageInput.addEventListener('change', updateFileName);
+    
+    function updateFileName() {
+        if (imageInput.files.length > 0) {
+            fileNameSpan.textContent = imageInput.files[0].name;
+        } else {
+            fileNameSpan.textContent = 'Nessun file selezionato';
+        }
+    }
+
+    // Mode toggle
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const mode = btn.dataset.mode;
+            
+            // Toggle active states
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.palette-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`${mode}-view`).classList.add('active');
+        });
+    });
+
+    // Form submission
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!imageInput.files || imageInput.files.length === 0) {
+            showNotification('Seleziona un file immagine', '#dc3545');
+            return;
+        }
+
+        const formData = new FormData(form);
+
+        showLoading(loadingSpinner);
+        resultSection.classList.add('hidden');
+
+        try {
+            const response = await fetch("{{ url_for('routes.upload_image') }}", {
+                method: 'POST',
+                body: formData
+            });
+
+            hideLoading(loadingSpinner);
+            
+            if (!response.ok) {
+                let errorMsg = 'Si è verificato un errore.';
+                try {
+                    const errorData = await response.json();
+                    errorMsg = errorData.error || errorMsg;
+                } catch (e) {
+                    errorMsg = `Errore ${response.status}: ${response.statusText}`;
+                }
+                throw new Error(errorMsg);
+            }
+            
+            const data = await response.json();
+            currentColors = data.colors;
+            displayResults(data);
+            
+        } catch (error) {
+            hideLoading(loadingSpinner);
+            showNotification(error.message, '#dc3545');
+        }
+    });
+    
+    // Display results with dual view
+    function displayResults(data) {
+        imagePreview.src = data.image_url;
+        imagePreview.onload = () => {
+            resultSection.classList.remove('hidden');
+            resultSection.classList.add('visible');
+            
+            // Initialize color picker
+            initColorPicker();
+            
+            // Populate PRO view
+            displayProView(data.colors);
+            
+            // Populate BEGINNER view
+            displayBeginnerView(data.colors);
+            
+            // Scroll to results
+            smoothScrollTo(resultSection, 100);
+        };
+    }
+    
+    // PRO VIEW: Hollywood Filmmaker
+    function displayProView(colors) {
+        const proDisplay = document.getElementById('pro-palette-display');
+        proDisplay.innerHTML = '';
+        
+        // Cinematic Analysis
+        analyzeHarmony(colors);
+        analyzeTemperature(colors);
+        analyzeContrast(colors);
+        analyzeMood(colors);
+        
+        // Display colors with advanced info
+        colors.forEach((color, index) => {
+            const item = document.createElement('div');
+            item.className = 'pro-color-item';
+            item.style.animationDelay = `${index * 100}ms`;
+            
+            const hsl = hexToHSL(color);
+            const rgb = hexToRGB(color);
+            
+            item.innerHTML = `
+                <div class="pro-color-box" style="background-color: ${color};"></div>
+                <div class="pro-color-info">
+                    <strong>${color.toUpperCase()}</strong>
+                    <div class="color-data">
+                        <span>RGB: ${rgb.r}, ${rgb.g}, ${rgb.b}</span>
+                        <span>HSL: ${hsl.h}°, ${hsl.s}%, ${hsl.l}%</span>
+                        <span class="color-temp">${getColorTemp(hsl.h)}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Add click handler
+            const colorBox = item.querySelector('.pro-color-box');
+            colorBox.addEventListener('click', () => copyToClipboard(color));
+            
+            proDisplay.appendChild(item);
+        });
+        
+        // Generate LUT simulation
+        generateLUTPreview(colors);
+        
+        // Generate complementary palette
+        generateComplementary(colors);
+    }
+    
+    // BEGINNER VIEW: Simple
+    function displayBeginnerView(colors) {
+        const simpleDisplay = document.getElementById('simple-palette-display');
+        simpleDisplay.innerHTML = '';
+        
+        colors.forEach((color, index) => {
+            const item = document.createElement('div');
+            item.className = 'simple-color-item';
+            item.style.animationDelay = `${index * 100}ms`;
+            
+            const name = getColorName(color);
+            const emotion = getColorEmotion(color);
+            
+            item.innerHTML = `
+                <div class="simple-color-box" style="background-color: ${color};">
+                    <span class="color-number">${index + 1}</span>
+                </div>
+                <div class="simple-color-info">
+                    <strong>${name}</strong>
+                    <span class="color-code">${color.toUpperCase()}</span>
+                    <span class="color-emotion">${emotion}</span>
+                </div>
+            `;
+            
+            // Add click handler
+            const colorBox = item.querySelector('.simple-color-box');
+            colorBox.addEventListener('click', () => copyToClipboard(color));
+            
+            simpleDisplay.appendChild(item);
+        });
+    }
+    
+    // Color Analysis Functions
+    function analyzeHarmony(colors) {
+        const hues = colors.map(c => hexToHSL(c).h);
+        const spread = Math.max(...hues) - Math.min(...hues);
+        
+        let harmony;
+        if (spread < 30) harmony = '🎯 Monocromatica - Colori simili, elegante';
+        else if (spread < 60) harmony = '🌊 Analoga - Armonia naturale';
+        else if (spread > 150) harmony = '⚡ Complementare - Alto contrasto';
+        else harmony = '🎨 Triadica - Bilanciata e vivace';
+        
+        document.getElementById('harmony-type').textContent = harmony;
+    }
+    
+    function analyzeTemperature(colors) {
+        const temps = colors.map(c => {
+            const hsl = hexToHSL(c);
+            return (hsl.h >= 0 && hsl.h < 60) || (hsl.h >= 300) ? 1 : -1;
+        });
+        
+        const avg = temps.reduce((a, b) => a + b, 0) / temps.length;
+        const temp = avg > 0.3 ? '🔥 Calda - Energia e passione' : 
+                     avg < -0.3 ? '❄️ Fredda - Calma e professionalità' :
+                     '⚖️ Neutra - Bilanciata';
+        
+        document.getElementById('temperature-analysis').textContent = temp;
+    }
+    
+    function analyzeContrast(colors) {
+        const lightnesses = colors.map(c => hexToHSL(c).l);
+        const contrast = Math.max(...lightnesses) - Math.min(...lightnesses);
+        
+        const ratio = contrast > 50 ? '⭐ Alto (Cinematico)' :
+                     contrast > 30 ? '✓ Medio (Bilanciato)' :
+                     '○ Basso (Soft look)';
+        
+        document.getElementById('contrast-ratio').textContent = ratio;
+    }
+    
+    function analyzeMood(colors) {
+        const saturations = colors.map(c => hexToHSL(c).s);
+        const avgSat = saturations.reduce((a, b) => a + b, 0) / saturations.length;
+        
+        const mood = avgSat > 60 ? '🎬 Blockbuster - Vibrante e dinamico' :
+                     avgSat > 30 ? '🎭 Drama - Emotivo e coinvolgente' :
+                     '🎥 Indie - Sottile e artistico';
+        
+        document.getElementById('mood-profile').textContent = mood;
+    }
+    
+    function generateLUTPreview(colors) {
+        const lutPreview = document.getElementById('lut-preview');
+        lutPreview.innerHTML = '';
+        
+        colors.slice(0, 3).forEach(color => {
+            const desaturated = adjustSaturation(color, -20);
+            const box = document.createElement('div');
+            box.className = 'lut-box';
+            box.style.background = `linear-gradient(45deg, ${color} 0%, ${desaturated} 100%)`;
+            lutPreview.appendChild(box);
+        });
+    }
+    
+    function generateComplementary(colors) {
+        const compPreview = document.getElementById('complement-preview');
+        compPreview.innerHTML = '';
+        
+        colors.slice(0, 3).forEach(color => {
+            const hsl = hexToHSL(color);
+            const complementHue = (hsl.h + 180) % 360;
+            const complement = hslToHex(complementHue, hsl.s, hsl.l);
+            
+            const box = document.createElement('div');
+            box.className = 'complement-box';
+            box.style.background = `linear-gradient(90deg, ${color} 0%, ${complement} 100%)`;
+            box.title = `${color} → ${complement}`;
+            compPreview.appendChild(box);
+        });
+    }
+    
+    // Color Utility Functions
+    function hexToRGB(hex) {
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        return { r, g, b };
+    }
+    
+    function hexToHSL(hex) {
+        let { r, g, b } = hexToRGB(hex);
+        r /= 255; g /= 255; b /= 255;
+        
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h, s, l = (max + min) / 2;
+        
+        if (max === min) {
+            h = s = 0;
+        } else {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) {
+                case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                case g: h = ((b - r) / d + 2) / 6; break;
+                case b: h = ((r - g) / d + 4) / 6; break;
+            }
+        }
+        
+        return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+    
+    function hslToHex(h, s, l) {
+        s /= 100; l /= 100;
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+        const m = l - c / 2;
+        let r, g, b;
+        
+        if (h < 60) { r = c; g = x; b = 0; }
+        else if (h < 120) { r = x; g = c; b = 0; }
+        else if (h < 180) { r = 0; g = c; b = x; }
+        else if (h < 240) { r = 0; g = x; b = c; }
+        else if (h < 300) { r = x; g = 0; b = c; }
+        else { r = c; g = 0; b = x; }
+        
+        r = Math.round((r + m) * 255);
+        g = Math.round((g + m) * 255);
+        b = Math.round((b + m) * 255);
+        
+        return `#${[r, g, b].map(x => x.toString(16).padStart(2, '0')).join('')}`;
+    }
+    
+    function adjustSaturation(hex, amount) {
+        const hsl = hexToHSL(hex);
+        hsl.s = Math.max(0, Math.min(100, hsl.s + amount));
+        return hslToHex(hsl.h, hsl.s, hsl.l);
+    }
+    
+    function getColorTemp(hue) {
+        if ((hue >= 0 && hue < 60) || hue >= 300) return '🔥 Warm';
+        if (hue >= 180 && hue < 300) return '❄️ Cool';
+        return '⚖️ Neutral';
+    }
+    
+    function getColorName(hex) {
+        const hsl = hexToHSL(hex);
+        const h = hsl.h;
+        
+        if (hsl.s < 10) return hsl.l > 80 ? 'Bianco' : hsl.l < 20 ? 'Nero' : 'Grigio';
+        if (h < 30) return 'Rosso';
+        if (h < 60) return 'Arancione';
+        if (h < 150) return 'Verde';
+        if (h < 210) return 'Ciano';
+        if (h < 270) return 'Blu';
+        if (h < 330) return 'Viola';
+        return 'Rosa';
+    }
+    
+    function getColorEmotion(hex) {
+        const name = getColorName(hex);
+        const emotions = {
+            'Rosso': '❤️ Passione, Energia',
+            'Arancione': '🧡 Calore, Creatività',
+            'Verde': '💚 Natura, Crescita',
+            'Ciano': '💙 Freschezza, Tecnologia',
+            'Blu': '💙 Calma, Fiducia',
+            'Viola': '💜 Lusso, Mistero',
+            'Rosa': '💗 Dolcezza, Romance',
+            'Grigio': '🖤 Neutralità, Eleganza',
+            'Nero': '🖤 Potere, Eleganza',
+            'Bianco': '🤍 Purezza, Semplicità'
+        };
+        return emotions[name] || '✨ Unico';
+    }
+    
+    // Color Picker Interactive
+    function initColorPicker() {
+        const canvas = document.getElementById('color-picker-canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const colorInfo = document.getElementById('color-picker-info');
+        const colorPreview = document.getElementById('picked-color-preview');
+        const colorValue = document.getElementById('picked-color-value');
+        const wrapper = canvas.parentElement;
+        
+        // Set canvas size to match image
+        canvas.width = imagePreview.naturalWidth;
+        canvas.height = imagePreview.naturalHeight;
+        
+        // Draw image on canvas
+        ctx.drawImage(imagePreview, 0, 0);
+        
+        // Mouse move handler
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = Math.floor((e.clientX - rect.left) * scaleX);
+            const y = Math.floor((e.clientY - rect.top) * scaleY);
+            
+            // Get pixel color
+            const pixel = ctx.getImageData(x, y, 1, 1).data;
+            const hex = rgbToHex(pixel[0], pixel[1], pixel[2]);
+            
+            // Update preview
+            colorPreview.style.backgroundColor = hex;
+            colorValue.textContent = hex;
+            colorInfo.classList.remove('hidden');
+            
+            // Change cursor
+            canvas.style.cursor = 'crosshair';
+        });
+        
+        // Mouse leave handler
+        canvas.addEventListener('mouseleave', () => {
+            colorInfo.classList.add('hidden');
+        });
+        
+        // Click to copy color
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = Math.floor((e.clientX - rect.left) * scaleX);
+            const y = Math.floor((e.clientY - rect.top) * scaleY);
+            
+            const pixel = ctx.getImageData(x, y, 1, 1).data;
+            const hex = rgbToHex(pixel[0], pixel[1], pixel[2]);
+            
+            copyToClipboard(hex);
+            showNotification(`Colore ${hex} copiato!`, hex);
+        });
+    }
+    
+    // Convert RGB to HEX
+    function rgbToHex(r, g, b) {
+        return '#' + [r, g, b].map(x => {
+            const hex = x.toString(16);
+            return hex.length === 1 ? '0' + hex : hex;
+        }).join('');
+    }
+    
+    // Button handlers
+    document.getElementById('download-pro').addEventListener('click', () => {
+        downloadPalette(currentColors, 'cinematic_palette.png');
+        showNotification('Palette cinematografica scaricata!', '#28a745');
+    });
+    
+    document.getElementById('copy-pro').addEventListener('click', () => {
+        const text = currentColors.map((c, i) => {
+            const hsl = hexToHSL(c);
+            return `Color ${i + 1}: ${c} | HSL: ${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
+        }).join('\n');
+        
+        navigator.clipboard.writeText(text);
+        showNotification('Analisi completa copiata!', '#28a745');
+    });
+    
+    document.getElementById('download-simple').addEventListener('click', () => {
+        downloadPalette(currentColors, 'my_palette.png');
+        showNotification('Palette scaricata!', '#28a745');
+    });
+    
+    document.getElementById('copy-simple').addEventListener('click', () => {
+        const text = currentColors.join(', ');
+        navigator.clipboard.writeText(text);
+        showNotification('Colori copiati negli appunti!', '#28a745');
+    });
+});
+</script>
+{% endblock %}

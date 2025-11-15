@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Il Mio Profilo{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <h2>Ciao, {{ user.username }}!</h2>
+    <p>Qui trovi tutte le tue palette di colori salvate.</p>
+
+    <div class="palette-grid">
+        {% if palettes %}
+            {% for palette in palettes %}
+                <div class="palette-card" id="palette-{{ palette.id }}">
+                    <button class="delete-btn" onclick="deletePalette({{ palette.id }})" title="Elimina questa palette">
+                        ✕
+                    </button>
+                    <img src="/uploads/{{ palette.image_filename }}" alt="Immagine per la palette {{ palette.id }}" class="palette-image">
+                    <div class="palette-info">
+                        <p class="palette-description">{{ palette.image_description or 'Nessuna descrizione' }}</p>
+                        <div class="palette-colors">
+                            {% for color in palette.colors %}
+                                <div class="color-box color-box-sm" style="background-color: {{ color }};" title="{{ color }}" onclick="copyToClipboard('{{ color }}')"></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Non hai ancora salvato nessuna palette. <a href="{{ url_for('routes.index') }}">Inizia ora!</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

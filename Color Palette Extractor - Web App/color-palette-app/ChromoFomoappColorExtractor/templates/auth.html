@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Benvenuto - ChromoFOMO{% endblock %}
+
+{% block content %}
+<div class="auth-container" id="auth-container">
+    <!-- Login Side -->
+    <div class="auth-side login-side">
+        <div class="auth-form">
+            <h2>Accedi</h2>
+            <p>Bentornato! Accedi al tuo account</p>
+            <form method="POST" action="{{ url_for('routes.login') }}">
+                <div class="form-group">
+                    <input type="text" name="username" class="form-control" placeholder="Username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" class="form-control" placeholder="Password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Accedi</button>
+            </form>
+            <div class="switch-text">
+                <span>Non hai un account? </span>
+                <a href="#" class="switch-link" onclick="switchToRegister(); return false;">Registrati</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Side -->
+    <div class="auth-side register-side">
+        <div class="auth-form">
+            <h2>Registrati</h2>
+            <p>Crea un account per estrarre palette di colori</p>
+            <form method="POST" action="{{ url_for('routes.register') }}">
+                <div class="form-group">
+                    <input type="text" name="username" class="form-control" placeholder="Username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" class="form-control" placeholder="Password" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-block">Registrati</button>
+            </form>
+            <div class="switch-text">
+                <span>Hai già un account? </span>
+                <a href="#" class="switch-link" onclick="switchToLogin(); return false;">Accedi</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const container = document.getElementById('auth-container');
+
+function switchToRegister() {
+    container.classList.add('register-mode');
+    window.history.pushState({}, '', '{{ url_for("routes.register") }}');
+}
+
+function switchToLogin() {
+    container.classList.remove('register-mode');
+    window.history.pushState({}, '', '{{ url_for("routes.login") }}');
+}
+
+// Check URL to determine which form to show
+if (window.location.pathname.includes('register')) {
+    switchToRegister();
+} else {
+    switchToLogin();
+}
+
+// Handle browser back button
+window.addEventListener('popstate', function() {
+    if (window.location.pathname.includes('register')) {
+        switchToRegister();
+    } else {
+        switchToLogin();
+    }
+});
+</script>
+{% endblock %}

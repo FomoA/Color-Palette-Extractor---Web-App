@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    /* Dashboard specific styles */
+    .color-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: white;
+        color: #333;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: bold;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .palette-desc {
+        font-size: 0.8rem;
+        color: var(--gray-600);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: var(--space-md);
+    }
+    
+    .palette-item {
+        margin-bottom: var(--space-md);
+    }
+    
+    .color-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+        gap: var(--space-sm);
+        margin-top: var(--space-md);
+    }
+    
+    .dashboard-card:nth-child(1) { animation-delay: 0.1s; }
+    .dashboard-card:nth-child(2) { animation-delay: 0.2s; }
+    .dashboard-card:nth-child(3) { animation-delay: 0.3s; }
+    .dashboard-card:nth-child(4) { animation-delay: 0.4s; }
+</style>
+{% endblock %}
+
+{% block title %}Dashboard - ChromoFOMO{% endblock %}
+
+{% block content %}
+<h1>La Tua Dashboard</h1>
+<p class="subtitle">Benvenuto nel tuo spazio personale, {{ user.username }}</p>
+
+<div class="dashboard-container">
+    <!-- Statistiche generali -->
+    <div class="dashboard-card">
+        <div class="card-header">
+            <h3><i class="fas fa-chart-pie"></i> Statistiche</h3>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_palettes }}</div>
+                <div class="stat-label">Palette Create</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_colors }}</div>
+                <div class="stat-label">Colori Totali</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ most_used_colors|length }}</div>
+                <div class="stat-label">Colori Unici</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ (total_palettes / 2)|round|int }}</div>
+                <div class="stat-label">Immagini Analizzate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafico attività -->
+    <div class="dashboard-card">
+        <div class="card-header">
+            <h3><i class="fas fa-chart-line"></i> Attività Recente</h3>
+        </div>
+        <canvas id="activityChart"></canvas>
+    </div>
+
+    <!-- Colori più usati -->
+    <div class="dashboard-card">
+        <div class="card-header">
+            <h3><i class="fas fa-palette"></i> Colori Più Usati</h3>
+        </div>
+        <div class="color-grid">
+            {% for color, count in most_used_colors %}
+            <div class="color-box" style="background-color: {{ color }};" title="{{ color }}" onclick="copyToClipboard('{{ color }}')">
+                <span class="color-count">{{ count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Palette recenti -->
+    <div class="dashboard-card">
+        <div class="card-header">
+            <h3><i class="fas fa-history"></i> Palette Recenti</h3>
+        </div>
+        <div class="filter-controls">
+            <select id="sortOrder">
+                <option value="recent">Più recenti</option>
+                <option value="oldest">Più vecchie</option>
+                <option value="name">Per nome</option>
+            </select>
+            <select id="colorFilter">
+                <option value="all">Tutti i colori</option>
+                <option value="warm">Colori caldi</option>
+                <option value="cold">Colori freddi</option>
+                <option value="monochrome">Monocromatici</option>
+            </select>
+            <button id="applyFilters">Applica</button>
+        </div>
+        
+        <div id="paletteContainer">
+            {% for palette in recent_palettes %}
+            <div class="palette-item" data-id="{{ palette.id }}" data-created="{{ palette.id }}">
+                <div class="palette-desc">{{ palette.image_description or "Palette " + palette.id|string }}</div>
+                <div class="palette-mini" onclick="window.location.href='{{ url_for('routes.profile') }}#palette-{{ palette.id }}'">
+                    {% for color in palette.colors %}
+                    <div style="background-color: {{ color }}" title="{{ color }}"></div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Grafico di attività
+        const activityData = {{ activity_data|safe }};
+        const ctx = document.getElementById('activityChart').getContext('2d');
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: activityData.map(item => item.month),
+                datasets: [{
+                    label: 'Palette Create',
+                    data: activityData.map(item => item.count),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: 'rgba(0, 0, 0, 0.8)' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+        
+        // Funzionalità di ordinamento e filtro
+        const sortOrder = document.getElementById('sortOrder');
+        const colorFilter = document.getElementById('colorFilter');
+        const applyFiltersBtn = document.getElementById('applyFilters');
+        const paletteContainer = document.getElementById('paletteContainer');
+        
+        if (applyFiltersBtn && paletteContainer) {
+            applyFiltersBtn.addEventListener('click', function() {
+                const paletteItems = Array.from(paletteContainer.querySelectorAll('.palette-item'));
+                
+                // Ordinamento
+                paletteItems.sort((a, b) => {
+                    if (sortOrder.value === 'recent') {
+                        return parseInt(b.dataset.created) - parseInt(a.dataset.created);
+                    } else if (sortOrder.value === 'oldest') {
+                        return parseInt(a.dataset.created) - parseInt(b.dataset.created);
+                    } else if (sortOrder.value === 'name') {
+                        const aDesc = a.querySelector('.palette-desc').textContent;
+                        const bDesc = b.querySelector('.palette-desc').textContent;
+                        return aDesc.localeCompare(bDesc);
+                    }
+                });
+                
+                // Filtraggio
+                if (colorFilter.value !== 'all') {
+                    paletteItems.forEach(item => {
+                        const colors = Array.from(item.querySelectorAll('.palette-mini div'))
+                            .map(div => div.style.backgroundColor);
+                        
+                        let show = false;
+                        if (colorFilter.value === 'warm') {
+                            show = colors.some(c => /rgb\(2|#[def]/i.test(c));
+                        } else if (colorFilter.value === 'cold') {
+                            show = colors.some(c => /rgb\(0|#[0-3]/i.test(c));
+                        } else {
+                            show = true;
+                        }
+                        
+                        item.style.display = show ? 'block' : 'none';
+                    });
+                } else {
+                    paletteItems.forEach(item => item.style.display = 'block');
+                }
+                
+                // Riordina nel DOM
+                paletteItems.forEach(item => {
+                    if (item.style.display !== 'none') {
+                        paletteContainer.appendChild(item);
+                    }
+                });
+                
+                // Animazione fade in
+                paletteItems.forEach((item, index) => {
+                    if (item.style.display !== 'none') {
+                        item.style.opacity = '0';
+                        item.style.transform = 'translateY(20px)';
+                        setTimeout(() => {
+                            item.style.transition = 'all 0.3s ease';
+                            item.style.opacity = '1';
+                            item.style.transform = 'translateY(0)';
+                        }, index * 50);
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}
